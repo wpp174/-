@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}最新报告{% endblock %}
+
+{% block content %}
+    <div class="layui-card">
+        <div class="layui-card-header">最新报告</div>
+        <div class="layui-card-body">
+            <table class="layui-hide" id="reportTable" lay-filter="reportTable"></table>
+        </div>
+    </div>
+
+    <script type="text/html" id="barDemo">
+        <a class="layui-btn layui-btn-xs" lay-event="view">查看</a>
+        <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="delete">删除</a>
+    </script>
+{% endblock %}
+
+{% block js %}
+    <script>
+        layui.use(['table', 'layer'], function() {
+            var table = layui.table;
+            var layer = layui.layer;
+
+            // 渲染表格
+            table.render({
+                elem: '#reportTable',
+                url: '/reports/data',
+                page: true,
+                limit: 10,
+                cols: [[
+                    {type: 'checkbox', fixed: 'left'},
+                    {field: 'id', title: 'ID', width: 80, sort: true},
+                    {field: 'title', title: '报告标题', minWidth: 200},
+                    {field: 'type', title: '报告类型', width: 100},
+                    {field: 'create_time', title: '生成时间', width: 180, sort: true},
+                    {field: 'status', title: '状态', width: 80, templet: function(d) {
+                        return d.status === 1 ? '<span class="layui-badge layui-bg-green">已完成</span>' : '<span class="layui-badge layui-bg-gray">生成中</span>';
+                    }},
+                    {fixed: 'right', title: '操作', toolbar: '#barDemo', width: 150}
+                ]],
+                response: {
+                    statusName: 'code',
+                    statusCode: 0,
+                    msgName: 'msg',
+                    countName: 'count',
+                    dataName: 'data'
+                }
+            });
+
+            // 模拟数据（实际应该从后端获取）
+            $.ajaxSetup({
+                beforeSend: function(xhr) {
+                    if (xhr && xhr.overrideMimeType) {
+                        xhr.overrideMimeType('application/json;charset=utf-8');
+                    }
+                }
+            });
+
+            // 监听工具条
+            table.on('tool(reportTable)', function(obj) {
+                var data = obj.data;
+                if (obj.event === 'view') {
+                    layer.msg('查看报告：' + data.title);
+                } else if (obj.event === 'delete') {
+                    layer.confirm('确定要删除该报告吗？', function(index) {
+                        // 模拟删除操作
+                        layer.msg('删除成功');
+                        obj.del();
+                        layer.close(index);
+                    });
+                }
+            });
+        });
+    </script>
+{% endblock %}

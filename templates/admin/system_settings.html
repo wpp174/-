@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}系统设置{% endblock %}
+
+{% block content %}
+    <div class="layui-card">
+        <div class="layui-card-header">系统设置</div>
+        <div class="layui-card-body">
+            <form class="layui-form" action="" method="post">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">应用名称</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="app_name" id="app-name" placeholder="请输入应用名称" autocomplete="off" class="layui-input" value="政企智能舆情分析报告生成智能体应用系统">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">LOGO设置</label>
+                    <div class="layui-input-block">
+                        <button type="button" class="layui-btn" id="upload-logo">
+                            <i class="layui-icon"></i>上传LOGO
+                        </button>
+                        <input type="hidden" name="logo_url" id="logo-url" value="">
+                        <div class="layui-upload-list" id="logo-preview" style="margin-top: 10px;">
+                            <img class="layui-upload-img" id="logo-img" style="width: 100px; height: auto; display: none;">
+                            <p id="logo-text"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-input-block">
+                        <button class="layui-btn" lay-submit lay-filter="save-settings">保存设置</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+
+{% block js %}
+    <script>
+        layui.use(['form', 'layer', 'upload'], function() {
+            var form = layui.form;
+            var layer = layui.layer;
+            var upload = layui.upload;
+            
+            // 初始化上传组件
+            var uploadInst = upload.render({
+                elem: '#upload-logo',
+                url: '/admin/upload-logo',
+                accept: 'images',
+                acceptMime: 'image/*',
+                done: function(res) {
+                    if (res.code > 0) {
+                        return layer.msg('上传失败');
+                    }
+                    // 上传成功
+                    $('#logo-url').val(res.data.src);
+                    $('#logo-img').attr('src', res.data.src).show();
+                    $('#logo-text').html('');
+                    layer.msg('上传成功');
+                },
+                error: function() {
+                    var demoText = $('#logo-text');
+                    demoText.html('<span style="color: #FF5722;">上传失败</span>');
+                }
+            });
+            
+            // 监听表单提交
+            form.on('submit(save-settings)', function(data) {
+                // 这里需要添加保存设置的Ajax请求
+                layer.msg('保存设置功能待实现');
+                return false;
+            });
+        });
+    </script>
+{% endblock %}

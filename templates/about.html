@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}关于 - Flask-Layui应用{% endblock %}
+
+{% block content %}
+    <div class="layui-row">
+        <div class="layui-col-md12">
+            <div class="layui-card">
+                <div class="layui-card-header">关于Flask-Layui应用</div>
+                <div class="layui-card-body">
+                    <h2>项目简介</h2>
+                    <p>这是一个基于Flask和Layui开发的Web应用框架，旨在快速搭建现代化的Web应用程序。</p>
+                    
+                    <h3>技术栈</h3>
+                    <table class="layui-table">
+                        <thead>
+                            <tr>
+                                <th>类别</th>
+                                <th>技术</th>
+                                <th>版本</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>后端框架</td>
+                                <td>Flask</td>
+                                <td>最新</td>
+                            </tr>
+                            <tr>
+                                <td>前端框架</td>
+                                <td>Layui</td>
+                                <td>v2.13.2</td>
+                            </tr>
+                            <tr>
+                                <td>编程语言</td>
+                                <td>Python</td>
+                                <td>3.7+</td>
+                            </tr>
+                            <tr>
+                                <td>数据库</td>
+                                <td>SQLite</td>
+                                <td>最新</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <h3>功能特性</h3>
+                    <ul class="layui-timeline">
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis"></i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">完整的MVC架构</h3>
+                                <p>采用Flask的蓝图和SQLAlchemy ORM构建清晰的代码结构</p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis"></i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">响应式设计</h3>
+                                <p>基于Layui的响应式布局，适配各种屏幕尺寸</p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis"></i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">数据库迁移</h3>
+                                <p>集成Flask-Migrate，支持数据库结构的版本控制</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

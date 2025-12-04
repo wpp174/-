@@ -1,0 +1,371 @@
+{% extends 'base.html' %}
+
+{% block title %}数据要素与舆情分析平台 - 首页{% endblock %}
+
+{% block css %}
+    <style>
+        /* 英雄区域样式 */
+        .hero-section {
+            text-align: center;
+            padding: 60px 20px;
+            margin-bottom: 40px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .hero-title {
+            font-size: 36px;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 15px;
+            text-shadow: 0 0 20px rgba(17, 128, 230, 0.5);
+        }
+        
+        .hero-subtitle {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 30px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* 功能卡片样式 */
+        .feature-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(17, 128, 230, 0.2);
+            border-color: rgba(17, 128, 230, 0.5);
+        }
+        
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: #1180e6;
+        }
+        
+        .feature-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+        
+        .feature-description {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+        }
+        
+        /* 统计卡片样式 */
+        .stat-card {
+            text-align: center;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.03);
+            padding: 30px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #1180e6, #11c8e6);
+        }
+        
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        /* 合作伙伴区域 */
+        .partner-section {
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 60px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .partner-title {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 30px;
+        }
+        
+        .partner-logo {
+            opacity: 0.6;
+            transition: opacity 0.3s ease;
+            margin: 0 20px;
+            height: 40px;
+            filter: grayscale(100%);
+        }
+        
+        .partner-logo:hover {
+            opacity: 1;
+            filter: grayscale(0%);
+        }
+        
+        /* 响应式调整 */
+        @media (min-width: 1200px) {
+            /* 大屏幕优化 */
+            .hero-title {
+                font-size: 48px;
+            }
+            
+            .hero-subtitle {
+                font-size: 22px;
+            }
+        }
+        
+        @media (max-width: 1199px) and (min-width: 992px) {
+            /* 中等屏幕优化 */
+            .hero-title {
+                font-size: 40px;
+            }
+            
+            .hero-subtitle {
+                font-size: 20px;
+            }
+        }
+        
+        @media (max-width: 991px) and (min-width: 769px) {
+            /* 小屏幕优化 */
+            .hero-title {
+                font-size: 34px;
+            }
+            
+            .hero-subtitle {
+                font-size: 18px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            /* 平板设备优化 */
+            .hero-title {
+                font-size: 28px;
+            }
+            
+            .hero-subtitle {
+                font-size: 16px;
+            }
+            
+            .stat-number {
+                font-size: 28px;
+            }
+            
+            .stat-label {
+                font-size: 13px;
+            }
+            
+            .feature-title {
+                font-size: 18px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            /* 超小屏幕优化 */
+            .hero-section {
+                padding: 60px 0;
+            }
+            
+            .hero-title {
+                font-size: 24px;
+            }
+            
+            .hero-subtitle {
+                font-size: 14px;
+            }
+            
+            .stat-number {
+                font-size: 24px;
+            }
+            
+            .stat-label {
+                font-size: 12px;
+            }
+            
+            /* 按钮在移动端的优化 */
+            .layui-btn-container {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .layui-btn-container .layui-btn {
+                width: 100%;
+            }
+            
+            /* 合作伙伴logo在移动端的优化 */
+            .partner-logo {
+                max-width: 80px;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <!-- 英雄区域 -->
+    <div class="hero-section">
+        <h1 class="hero-title animated">数据要素与舆情分析平台</h1>
+        <p class="hero-subtitle animated">聚合全网数据，助力企业精准决策。通过AI技术深度挖掘数据价值，提供实时舆情监测、趋势分析和智能预警服务。</p>
+        <div class="layui-btn-container animated">
+            <a href="{{ url_for('auth.login') }}" class="layui-btn layui-btn-normal">立即登录</a>
+            <a href="{{ url_for('main.about') }}" class="layui-btn layui-btn-primary">了解更多</a>
+        </div>
+    </div>
+    
+    <!-- 统计数据区域 -->
+    <div class="layui-row" style="margin-bottom: 40px;">
+        <div class="layui-col-md3">
+            <div class="stat-card animated">
+                <div class="stat-number">1000+</div>
+                <div class="stat-label">日处理数据量</div>
+            </div>
+        </div>
+        <div class="layui-col-md3">
+            <div class="stat-card animated">
+                <div class="stat-number">99.9%</div>
+                <div class="stat-label">系统稳定性</div>
+            </div>
+        </div>
+        <div class="layui-col-md3">
+            <div class="stat-card animated">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">实时监测</div>
+            </div>
+        </div>
+        <div class="layui-col-md3">
+            <div class="stat-card animated">
+                <div class="stat-number">500+</div>
+                <div class="stat-label">合作企业</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 核心功能区域 -->
+    <div class="layui-row">
+        <div class="layui-col-md12">
+            <div class="layui-card">
+                <div class="layui-card-header">核心功能</div>
+                <div class="layui-card-body">
+                    <div class="layui-row layui-col-space20">
+                        <div class="layui-col-md4">
+                            <div class="layui-card feature-card animated">
+                                <div class="layui-card-body">
+                                    <div class="feature-icon">📊</div>
+                                    <h3 class="feature-title">舆情趋势分析</h3>
+                                    <p class="feature-description">实时监控全网舆情数据，通过可视化图表展示舆情发展趋势，帮助企业把握舆论动态。</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="layui-col-md4">
+                            <div class="layui-card feature-card animated">
+                                <div class="layui-card-body">
+                                    <div class="feature-icon">🔍</div>
+                                    <h3 class="feature-title">情感倾向识别</h3>
+                                    <p class="feature-description">利用AI技术深度分析文本情感倾向，精准识别正面、中性和负面舆情，快速定位风险点。</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="layui-col-md4">
+                            <div class="layui-card feature-card animated">
+                                <div class="layui-card-body">
+                                    <div class="feature-icon">🔥</div>
+                                    <h3 class="feature-title">热点话题追踪</h3>
+                                    <p class="feature-description">自动发现热门话题，追踪话题传播路径和影响力，为企业决策提供数据支持。</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="layui-col-md4">
+                            <div class="layui-card feature-card animated">
+                                <div class="layui-card-body">
+                                    <div class="feature-icon">📈</div>
+                                    <h3 class="feature-title">智能预警系统</h3>
+                                    <p class="feature-description">设置关键词和预警阈值，当舆情达到预警条件时，通过多种方式及时通知相关人员。</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="layui-col-md4">
+                            <div class="layui-card feature-card animated">
+                                <div class="layui-card-body">
+                                    <div class="feature-icon">💡</div>
+                                    <h3 class="feature-title">数据分析报告</h3>
+                                    <p class="feature-description">定期生成详细的数据分析报告，提供舆情发展趋势、情感分布和热点话题等多维度分析。</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="layui-col-md4">
+                            <div class="layui-card feature-card animated">
+                                <div class="layui-card-body">
+                                    <div class="feature-icon">🔒</div>
+                                    <h3 class="feature-title">数据安全保障</h3>
+                                    <p class="feature-description">采用多重安全防护机制，确保数据采集、存储和传输过程中的安全性和隐私保护。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 合作伙伴区域 -->
+    <div class="partner-section">
+        <h3 class="partner-title animated">合作伙伴</h3>
+        <div class="layui-row layui-col-space20">
+            <div class="layui-col-md2 layui-col-sm4 layui-col-xs6 animated"><img src="https://via.placeholder.com/120x40?text=企业A" alt="合作伙伴" class="partner-logo"></div>
+            <div class="layui-col-md2 layui-col-sm4 layui-col-xs6 animated"><img src="https://via.placeholder.com/120x40?text=企业B" alt="合作伙伴" class="partner-logo"></div>
+            <div class="layui-col-md2 layui-col-sm4 layui-col-xs6 animated"><img src="https://via.placeholder.com/120x40?text=企业C" alt="合作伙伴" class="partner-logo"></div>
+            <div class="layui-col-md2 layui-col-sm4 layui-col-xs6 animated"><img src="https://via.placeholder.com/120x40?text=企业D" alt="合作伙伴" class="partner-logo"></div>
+            <div class="layui-col-md2 layui-col-sm4 layui-col-xs6 animated"><img src="https://via.placeholder.com/120x40?text=企业E" alt="合作伙伴" class="partner-logo"></div>
+            <div class="layui-col-md2 layui-col-sm4 layui-col-xs6 animated"><img src="https://via.placeholder.com/120x40?text=企业F" alt="合作伙伴" class="partner-logo"></div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block js %}
+    <script>
+        layui.use(['element', 'layer', 'echarts'], function(){
+            var element = layui.element;
+            var layer = layui.layer;
+            var echarts = layui.echarts;
+            
+            // 页面加载完成后显示欢迎提示
+            setTimeout(function(){
+                layer.msg('欢迎使用数据要素与舆情分析平台！', {
+                    icon: 1,
+                    time: 2000
+                });
+            }, 1000);
+            
+            // 功能卡片点击事件
+            document.querySelectorAll('.feature-card').forEach(function(card) {
+                card.addEventListener('click', function() {
+                    var title = this.querySelector('.feature-title').textContent;
+                    layer.msg('即将开放 ' + title + ' 功能', {
+                        icon: 0,
+                        time: 1500
+                    });
+                });
+            });
+        });
+    </script>
+{% endblock %}

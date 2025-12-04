@@ -1,0 +1,944 @@
+{% extends 'base.html' %}
+
+{% block title %}数据报表 - 舆情分析平台{% endblock %}
+
+{% block css %}
+    <style>
+        /* 仪表盘头部样式 */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .dashboard-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ffffff;
+            margin: 0;
+        }
+        
+        .dashboard-date {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+        }
+        
+        /* 统计卡片样式 */
+        .stat-card {
+            text-align: center;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.03);
+            padding: 25px 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(17, 128, 230, 0.2);
+            border-color: rgba(17, 128, 230, 0.5);
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #1180e6, #11c8e6);
+        }
+        
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 10px;
+        }
+        
+        .stat-trend {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+        
+        .trend-up {
+            color: #4CAF50;
+            background: rgba(76, 175, 80, 0.1);
+        }
+        
+        .trend-down {
+            color: #F44336;
+            background: rgba(244, 67, 54, 0.1);
+        }
+        
+        .trend-stable {
+            color: #9E9E9E;
+            background: rgba(158, 158, 158, 0.1);
+        }
+        
+        /* 图表卡片样式 */
+        .chart-card {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .chart-card:hover {
+            box-shadow: 0 5px 20px rgba(17, 128, 230, 0.15);
+            border-color: rgba(17, 128, 230, 0.3);
+        }
+        
+        .chart-card-header {
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chart-card-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #ffffff;
+            margin: 0;
+        }
+        
+        .chart-card-action {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        .chart-card-body {
+            padding: 20px;
+        }
+        
+        /* 实时更新指示器 */
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #4CAF50;
+            margin-right: 5px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        /* 数据表格样式 */
+        .data-table {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .data-table thead {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .data-table th {
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: bold;
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .data-table td {
+            color: rgba(255, 255, 255, 0.7);
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .data-table tr:hover {
+            background: rgba(17, 128, 230, 0.08);
+        }
+        
+        /* 状态标签样式 */
+        .status-tag {
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-high {
+            background: rgba(244, 67, 54, 0.1);
+            color: #F44336;
+        }
+        
+        .status-medium {
+            background: rgba(255, 152, 0, 0.1);
+            color: #FF9800;
+        }
+        
+        .status-low {
+            background: rgba(76, 175, 80, 0.1);
+            color: #4CAF50;
+        }
+        
+        /* 响应式调整 */
+        @media (min-width: 1200px) {
+            /* 大屏幕优化 */
+            .stat-number {
+                font-size: 40px;
+            }
+            
+            .chart-card-body {
+                padding: 25px;
+            }
+        }
+        
+        @media (max-width: 1199px) and (min-width: 992px) {
+            /* 中等屏幕优化 */
+            .stat-number {
+                font-size: 32px;
+            }
+        }
+        
+        @media (max-width: 991px) and (min-width: 769px) {
+            /* 小屏幕优化 */
+            .dashboard-title {
+                font-size: 22px;
+            }
+            
+            .stat-number {
+                font-size: 28px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            /* 平板设备优化 */
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .dashboard-title {
+                font-size: 20px;
+            }
+            
+            .stat-number {
+                font-size: 28px;
+            }
+            
+            .stat-label {
+                font-size: 13px;
+            }
+            
+            .chart-card-body {
+                padding: 15px;
+            }
+            
+            .chart-card-title {
+                font-size: 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            /* 超小屏幕优化 */
+            .dashboard-title {
+                font-size: 18px;
+            }
+            
+            .stat-number {
+                font-size: 24px;
+            }
+            
+            .stat-label {
+                font-size: 12px;
+            }
+            
+            .chart-card-body {
+                padding: 10px;
+            }
+            
+            /* 表格在移动端的优化 */
+            .data-table {
+                overflow-x: auto;
+                display: block;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <!-- 仪表盘头部 -->
+    <div class="dashboard-header">
+        <h2 class="dashboard-title">舆情数据分析仪表盘</h2>
+        <div class="live-indicator">
+            <span class="live-dot"></span>
+            <span>实时更新中</span>
+        </div>
+    </div>
+    
+    <!-- 统计指标卡片 -->
+    <div class="layui-row layui-col-space20" style="margin-bottom: 20px;">
+        <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+            <div class="stat-card animated">
+                <div class="stat-number">12,543</div>
+                <div class="stat-label">今日舆情总量</div>
+                <div class="stat-trend trend-up">+12.5% <i class="layui-icon layui-icon-up"></i></div>
+            </div>
+        </div>
+        <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+            <div class="stat-card animated">
+                <div class="stat-number">3,241</div>
+                <div class="stat-label">正面舆情</div>
+                <div class="stat-trend trend-up">+8.2% <i class="layui-icon layui-icon-up"></i></div>
+            </div>
+        </div>
+        <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+            <div class="stat-card animated">
+                <div class="stat-number">4,876</div>
+                <div class="stat-label">中性舆情</div>
+                <div class="stat-trend trend-stable">+0.5% <i class="layui-icon layui-icon-right"></i></div>
+            </div>
+        </div>
+        <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+            <div class="stat-card animated">
+                <div class="stat-number">4,426</div>
+                <div class="stat-label">负面舆情</div>
+                <div class="stat-trend trend-down">-3.2% <i class="layui-icon layui-icon-down"></i></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主要图表区域 -->
+    <div class="layui-row layui-col-space20" style="margin-bottom: 20px;">
+        <!-- 舆情趋势分析图表 -->
+        <div class="layui-col-md12">
+            <div class="chart-card animated">
+                <div class="chart-card-header">
+                    <h3 class="chart-card-title">舆情趋势分析</h3>
+                    <span class="chart-card-action">近30天</span>
+                </div>
+                <div class="chart-card-body">
+                    <div id="trend-chart" style="width: 100%; height: 400px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 次要图表区域 -->
+    <div class="layui-row layui-col-space20" style="margin-bottom: 20px;">
+        <!-- 舆情倾向分布图表 -->
+        <div class="layui-col-md6">
+            <div class="chart-card animated">
+                <div class="chart-card-header">
+                    <h3 class="chart-card-title">舆情倾向分布</h3>
+                    <span class="chart-card-action">今日数据</span>
+                </div>
+                <div class="chart-card-body">
+                    <div id="sentiment-chart" style="width: 100%; height: 350px;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 热点话题占比图表 -->
+        <div class="layui-col-md6">
+            <div class="chart-card animated">
+                <div class="chart-card-header">
+                    <h3 class="chart-card-title">热点话题占比</h3>
+                    <span class="chart-card-action">TOP 5</span>
+                </div>
+                <div class="chart-card-body">
+                    <div id="topic-chart" style="width: 100%; height: 350px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 高级图表区域 -->
+    <div class="layui-row layui-col-space20" style="margin-bottom: 20px;">
+        <!-- 地域分布图表 -->
+        <div class="layui-col-md6">
+            <div class="chart-card animated">
+                <div class="chart-card-header">
+                    <h3 class="chart-card-title">舆情地域分布</h3>
+                    <span class="chart-card-action">全国范围</span>
+                </div>
+                <div class="chart-card-body">
+                    <div id="geo-chart" style="width: 100%; height: 350px;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 媒体来源雷达图 -->
+        <div class="layui-col-md6">
+            <div class="chart-card animated">
+                <div class="chart-card-header">
+                    <h3 class="chart-card-title">媒体来源分析</h3>
+                    <span class="chart-card-action">雷达图</span>
+                </div>
+                <div class="chart-card-body">
+                    <div id="radar-chart" style="width: 100%; height: 350px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 实时舆情列表 -->
+    <div class="chart-card">
+        <div class="chart-card-header">
+            <h3 class="chart-card-title">最新舆情动态</h3>
+            <span class="chart-card-action">查看全部</span>
+        </div>
+        <div class="chart-card-body">
+            <table class="data-table" style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th>话题</th>
+                        <th>来源</th>
+                        <th>情感倾向</th>
+                        <th>讨论量</th>
+                        <th>热度</th>
+                        <th>发布时间</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>经济政策调整对市场影响</td>
+                        <td>财经新闻</td>
+                        <td><span class="status-tag status-medium">中性</span></td>
+                        <td>1,256</td>
+                        <td><span class="status-tag status-high">高</span></td>
+                        <td>2024-01-15 14:30</td>
+                    </tr>
+                    <tr>
+                        <td>新能源汽车销量创新高</td>
+                        <td>汽车之家</td>
+                        <td><span class="status-tag status-low">正面</span></td>
+                        <td>2,890</td>
+                        <td><span class="status-tag status-high">高</span></td>
+                        <td>2024-01-15 14:25</td>
+                    </tr>
+                    <tr>
+                        <td>城市交通拥堵问题讨论</td>
+                        <td>社交媒体</td>
+                        <td><span class="status-tag status-high">负面</span></td>
+                        <td>987</td>
+                        <td><span class="status-tag status-medium">中</span></td>
+                        <td>2024-01-15 14:20</td>
+                    </tr>
+                    <tr>
+                        <td>教育改革新政策解读</td>
+                        <td>教育时报</td>
+                        <td><span class="status-tag status-medium">中性</span></td>
+                        <td>1,567</td>
+                        <td><span class="status-tag status-high">高</span></td>
+                        <td>2024-01-15 14:15</td>
+                    </tr>
+                    <tr>
+                        <td>环保项目取得重大进展</td>
+                        <td>环保部门</td>
+                        <td><span class="status-tag status-low">正面</span></td>
+                        <td>876</td>
+                        <td><span class="status-tag status-medium">中</span></td>
+                        <td>2024-01-15 14:10</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}
+
+{% block js %}
+    <script>
+        layui.use(['echarts', 'layer', 'element'], function() {
+            var echarts = layui.echarts;
+            var layer = layui.layer;
+            var element = layui.element;
+            
+            // 舆情趋势分析图表 - 增强版
+            var trendChart = echarts.init(document.getElementById('trend-chart'));
+            var trendOption = {
+                title: {
+                    text: '',
+                    left: 'center'
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(17, 20, 42, 0.95)',
+                    borderColor: 'rgba(255, 255, 255, 0.2)',
+                    textStyle: {
+                        color: '#ffffff'
+                    }
+                },
+                legend: {
+                    data: ['正面', '中性', '负面'],
+                    textStyle: {
+                        color: 'rgba(255, 255, 255, 0.8)'
+                    },
+                    top: 10
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true,
+                    backgroundColor: 'transparent'
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: ['1日', '5日', '10日', '15日', '20日', '25日', '30日'],
+                    axisLine: {
+                        lineStyle: {
+                            color: 'rgba(255, 255, 255, 0.2)'
+                        }
+                    },
+                    axisLabel: {
+                        color: 'rgba(255, 255, 255, 0.6)'
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: {
+                        lineStyle: {
+                            color: 'rgba(255, 255, 255, 0.2)'
+                        }
+                    },
+                    axisLabel: {
+                        color: 'rgba(255, 255, 255, 0.6)'
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: 'rgba(255, 255, 255, 0.05)'
+                        }
+                    }
+                },
+                series: [
+                    {
+                        name: '正面',
+                        type: 'line',
+                        stack: '总量',
+                        data: [1200, 1320, 1010, 1340, 900, 2300, 2100],
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                {offset: 0, color: 'rgba(76, 175, 80, 0.3)'},
+                                {offset: 1, color: 'rgba(76, 175, 80, 0.05)'}
+                            ])
+                        },
+                        lineStyle: {
+                            color: 'rgba(76, 175, 80, 1)',
+                            width: 3
+                        },
+                        itemStyle: {
+                            color: 'rgba(76, 175, 80, 1)',
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        },
+                        emphasis: {
+                            focus: 'series'
+                        }
+                    },
+                    {
+                        name: '中性',
+                        type: 'line',
+                        stack: '总量',
+                        data: [2200, 1820, 1910, 2340, 2900, 3300, 3100],
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                {offset: 0, color: 'rgba(144, 164, 174, 0.3)'},
+                                {offset: 1, color: 'rgba(144, 164, 174, 0.05)'}
+                            ])
+                        },
+                        lineStyle: {
+                            color: 'rgba(144, 164, 174, 1)',
+                            width: 3
+                        },
+                        itemStyle: {
+                            color: 'rgba(144, 164, 174, 1)',
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        },
+                        emphasis: {
+                            focus: 'series'
+                        }
+                    },
+                    {
+                        name: '负面',
+                        type: 'line',
+                        stack: '总量',
+                        data: [1500, 2320, 2010, 1540, 1900, 3300, 4100],
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                {offset: 0, color: 'rgba(244, 67, 54, 0.3)'},
+                                {offset: 1, color: 'rgba(244, 67, 54, 0.05)'}
+                            ])
+                        },
+                        lineStyle: {
+                            color: 'rgba(244, 67, 54, 1)',
+                            width: 3
+                        },
+                        itemStyle: {
+                            color: 'rgba(244, 67, 54, 1)',
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        },
+                        emphasis: {
+                            focus: 'series'
+                        }
+                    }
+                ]
+            };
+            trendChart.setOption(trendOption);
+            
+            // 舆情倾向分布图表 - 增强版
+            var sentimentChart = echarts.init(document.getElementById('sentiment-chart'));
+            var sentimentOption = {
+                title: {
+                    text: '',
+                    left: 'center'
+                },
+                tooltip: {
+                    trigger: 'item',
+                    formatter: '{a} <br/>{b}: {c} ({d}%)',
+                    backgroundColor: 'rgba(17, 20, 42, 0.95)',
+                    borderColor: 'rgba(255, 255, 255, 0.2)',
+                    textStyle: {
+                        color: '#ffffff'
+                    }
+                },
+                legend: {
+                    orient: 'vertical',
+                    left: 'left',
+                    textStyle: {
+                        color: 'rgba(255, 255, 255, 0.8)'
+                    }
+                },
+                series: [
+                    {
+                        name: '舆情倾向',
+                        type: 'pie',
+                        radius: ['40%', '70%'],
+                        center: ['60%', '50%'],
+                        avoidLabelOverlap: false,
+                        itemStyle: {
+                            borderRadius: 10,
+                            borderColor: 'rgba(17, 20, 42, 0.5)',
+                            borderWidth: 2
+                        },
+                        label: {
+                            show: false,
+                            position: 'center'
+                        },
+                        emphasis: {
+                            label: {
+                                show: true,
+                                fontSize: 20,
+                                fontWeight: 'bold',
+                                color: '#ffffff'
+                            }
+                        },
+                        labelLine: {
+                            show: false
+                        },
+                        data: [
+                            {value: 3241, name: '正面', itemStyle: {color: '#4CAF50'}},
+                            {value: 4876, name: '中性', itemStyle: {color: '#9E9E9E'}},
+                            {value: 4426, name: '负面', itemStyle: {color: '#F44336'}}
+                        ],
+                        emphasis: {
+                            itemStyle: {
+                                shadowBlur: 10,
+                                shadowOffsetX: 0,
+                                shadowColor: 'rgba(0, 0, 0, 0.5)'
+                            }
+                        }
+                    }
+                ]
+            };
+            sentimentChart.setOption(sentimentOption);
+            
+            // 热点话题占比图表 - 增强版
+            var topicChart = echarts.init(document.getElementById('topic-chart'));
+            var topicOption = {
+                title: {
+                    text: '',
+                    left: 'center'
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'shadow'
+                    },
+                    backgroundColor: 'rgba(17, 20, 42, 0.95)',
+                    borderColor: 'rgba(255, 255, 255, 0.2)',
+                    textStyle: {
+                        color: '#ffffff'
+                    }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true,
+                    backgroundColor: 'transparent'
+                },
+                xAxis: {
+                    type: 'value',
+                    axisLine: {
+                        lineStyle: {
+                            color: 'rgba(255, 255, 255, 0.2)'
+                        }
+                    },
+                    axisLabel: {
+                        color: 'rgba(255, 255, 255, 0.6)'
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: 'rgba(255, 255, 255, 0.05)'
+                        }
+                    }
+                },
+                yAxis: {
+                    type: 'category',
+                    data: ['社会管理', '经济政策', '文化教育', '民生保障', '环保政策'],
+                    axisLine: {
+                        lineStyle: {
+                            color: 'rgba(255, 255, 255, 0.2)'
+                        }
+                    },
+                    axisLabel: {
+                        color: 'rgba(255, 255, 255, 0.8)'
+                    }
+                },
+                series: [
+                    {
+                        name: '讨论量',
+                        type: 'bar',
+                        data: [1256, 1089, 876, 654, 432],
+                        itemStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                                {offset: 0, color: 'rgba(17, 128, 230, 0.9)'},
+                                {offset: 1, color: 'rgba(17, 200, 230, 0.5)'}
+                            ]),
+                            borderRadius: [0, 4, 4, 0]
+                        },
+                        emphasis: {
+                            itemStyle: {
+                                color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                                    {offset: 0, color: 'rgba(17, 128, 230, 1)'},
+                                    {offset: 1, color: 'rgba(17, 200, 230, 0.8)'}
+                                ])
+                            }
+                        },
+                        label: {
+                            show: true,
+                            position: 'right',
+                            color: 'rgba(255, 255, 255, 0.8)'
+                        }
+                    }
+                ]
+            };
+            topicChart.setOption(topicOption);
+            
+            // 新增：舆情地域分布图表（中国地图）
+            var geoChart = echarts.init(document.getElementById('geo-chart'));
+            var geoOption = {
+                title: {
+                    text: '',
+                    left: 'center'
+                },
+                tooltip: {
+                    trigger: 'item',
+                    formatter: '{b}: {c}',
+                    backgroundColor: 'rgba(17, 20, 42, 0.95)',
+                    borderColor: 'rgba(255, 255, 255, 0.2)',
+                    textStyle: {
+                        color: '#ffffff'
+                    }
+                },
+                visualMap: {
+                    min: 0,
+                    max: 2000,
+                    left: 'left',
+                    top: 'bottom',
+                    text: ['高', '低'],
+                    textStyle: {
+                        color: 'rgba(255, 255, 255, 0.8)'
+                    },
+                    inRange: {
+                        color: ['#1180e6', '#11c8e6']
+                    },
+                    calculable: true
+                },
+                series: [
+                    {
+                        name: '舆情数量',
+                        type: 'map',
+                        map: 'china',
+                        roam: true,
+                        emphasis: {
+                            label: {
+                                show: true,
+                                color: '#ffffff'
+                            },
+                            itemStyle: {
+                                areaColor: '#1180e6'
+                            }
+                        },
+                        data: [
+                            {name: '北京', value: 1250},
+                            {name: '上海', value: 1980},
+                            {name: '广东', value: 1820},
+                            {name: '江苏', value: 1560},
+                            {name: '浙江', value: 1430},
+                            {name: '山东', value: 1280},
+                            {name: '四川', value: 980},
+                            {name: '湖北', value: 890},
+                            {name: '河南', value: 1050},
+                            {name: '河北', value: 760}
+                        ]
+                    }
+                ]
+            };
+            geoChart.setOption(geoOption);
+            
+            // 新增：媒体来源雷达图
+            var radarChart = echarts.init(document.getElementById('radar-chart'));
+            var radarOption = {
+                title: {
+                    text: '',
+                    left: 'center'
+                },
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: 'rgba(17, 20, 42, 0.95)',
+                    borderColor: 'rgba(255, 255, 255, 0.2)',
+                    textStyle: {
+                        color: '#ffffff'
+                    }
+                },
+                radar: {
+                    indicator: [
+                        { name: '微博', max: 1000 },
+                        { name: '新闻网站', max: 1000 },
+                        { name: '微信公众号', max: 1000 },
+                        { name: '论坛', max: 1000 },
+                        { name: '短视频平台', max: 1000 },
+                        { name: '博客', max: 1000 }
+                    ],
+                    axisName: {
+                        color: 'rgba(255, 255, 255, 0.8)'
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    },
+                    axisLine: {
+                        lineStyle: {
+                            color: 'rgba(255, 255, 255, 0.2)'
+                        }
+                    }
+                },
+                series: [
+                    {
+                        name: '媒体来源',
+                        type: 'radar',
+                        data: [
+                            {
+                                value: [860, 720, 680, 540, 780, 420],
+                                name: '舆情分布',
+                                areaStyle: {
+                                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                        {offset: 0, color: 'rgba(17, 128, 230, 0.3)'},
+                                        {offset: 1, color: 'rgba(17, 128, 230, 0.1)'}
+                                    ])
+                                },
+                                lineStyle: {
+                                    color: 'rgba(17, 128, 230, 0.8)',
+                                    width: 2
+                                },
+                                itemStyle: {
+                                    color: 'rgba(17, 128, 230, 1)'
+                                }
+                            }
+                        ]
+                    }
+                ]
+            };
+            radarChart.setOption(radarOption);
+            
+            // 响应式调整
+            window.addEventListener('resize', function() {
+                trendChart.resize();
+                sentimentChart.resize();
+                topicChart.resize();
+                geoChart.resize();
+                radarChart.resize();
+            });
+            
+            // 模拟实时数据更新效果
+            setInterval(function() {
+                // 更新统计数字
+                var statNumbers = document.querySelectorAll('.stat-number');
+                statNumbers.forEach(function(numElement) {
+                    var currentNum = parseInt(numElement.textContent.replace(/,/g, ''));
+                    var change = Math.floor(Math.random() * 20) - 10; // -10 到 +10 的随机变化
+                    var newNum = currentNum + change;
+                    numElement.textContent = newNum.toLocaleString();
+                });
+                
+                // 更新图表数据（简单模拟）
+                var newData = [];
+                for (var i = 0; i < 7; i++) {
+                    newData.push(Math.floor(Math.random() * 1000) + 500);
+                }
+                
+                trendChart.setOption({
+                    series: [
+                        {
+                            data: newData
+                        }
+                    ]
+                });
+            }, 5000); // 每5秒更新一次
+            
+            // 图表点击事件
+            trendChart.on('click', function(params) {
+                layer.msg(params.seriesName + ' - ' + params.name + ': ' + params.value, {
+                    icon: 0,
+                    time: 1500
+                });
+            });
+            
+            sentimentChart.on('click', function(params) {
+                layer.msg(params.name + ': ' + params.value + '条 (' + params.percent + '%)', {
+                    icon: 0,
+                    time: 1500
+                });
+            });
+        });
+    </script>
+{% endblock %}

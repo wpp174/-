@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}数据抓取{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">数据抓取模块</h2>
+    
+    <!-- 搜索表单 -->
+    <form method="POST" class="mb-5">
+        <div class="row">
+            <div class="col-md-8">
+                <input type="text" name="keyword" class="form-control" placeholder="请输入搜索关键字" value="{{ keyword }}">
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary btn-block">开始抓取</button>
+            </div>
+        </div>
+    </form>
+    
+    <!-- 抓取结果 -->
+    {% if results %}
+        <div class="alert alert-success" role="alert">
+            共抓取到 {{ results|length }} 条数据
+        </div>
+        
+        <div class="row">
+            {% for item in results %}
+                <div class="col-md-4 mb-4">
+                    <div class="card">
+                        {% if item.封面 %}
+                            <img src="{{ item.封面 }}" class="card-img-top" alt="封面">
+                        {% else %}
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 180px;">
+                                <span class="text-muted">无封面</span>
+                            </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ item.标题 }}</h5>
+                            <p class="card-text">{{ item.概要 }}</p>
+                            <p class="card-text"><small class="text-muted">来源: {{ item.来源 }}</small></p>
+                            {% if item.原始URL %}
+                                <a href="{{ item.原始URL }}" class="btn btn-primary btn-sm" target="_blank">查看原文</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

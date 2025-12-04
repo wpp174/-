@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}角色管理{% endblock %}
+
+{% block content %}
+    <div class="layui-card">
+        <div class="layui-card-header">角色管理</div>
+        <div class="layui-card-body">
+            <table class="layui-table" id="role-table" lay-filter="role-table"></table>
+        </div>
+    </div>
+
+    <!-- 修改角色弹窗 -->
+    <div id="role-form" style="display: none;">
+        <form class="layui-form" action="" method="post">
+            <input type="hidden" name="user_id" id="user-id">
+            <div class="layui-form-item">
+                <label class="layui-form-label">用户名</label>
+                <div class="layui-input-block">
+                    <input type="text" name="username" id="username" readonly class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">当前角色</label>
+                <div class="layui-input-block">
+                    <input type="text" name="current_role" id="current-role" readonly class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">新角色</label>
+                <div class="layui-input-block">
+                    <select name="new_role" id="new-role" lay-verify="required">
+                        <option value="user">普通用户</option>
+                        <option value="admin">管理员</option>
+                    </select>
+                </div>
+            </div>
+            <div class="layui-form-item layui-form-text">
+                <div class="layui-input-block">
+                    <button class="layui-btn" lay-submit lay-filter="save-role">保存</button>
+                    <button type="button" class="layui-btn layui-btn-primary" id="close-form">取消</button>
+                </div>
+            </div>
+        </form>
+    </div>
+{% endblock %}
+
+{% block js %}
+    <script>
+        layui.use(['table', 'form', 'layer'], function() {
+            var table = layui.table;
+            var form = layui.form;
+            var layer = layui.layer;
+            
+            // 渲染角色表格
+            table.render({
+                elem: '#role-table',
+                url: '/admin/role-data',
+                toolbar: '#toolbarDemo',
+                cols: [[
+                    {field: 'id', title: 'ID', width: 80, sort: true},
+                    {field: 'username', title: '用户名', width: 120},
+                    {field: 'email', title: '邮箱', width: 200},
+                    {field: 'role', title: '角色', width: 100},
+                    {field: 'created_at', title: '创建时间', width: 200},
+                    {fixed: 'right', title: '操作', toolbar: '#role-toolbar', width: 100}
+                ]],
+                page: true
+            });
+            
+            // 监听表格工具事件
+            table.on('tool(role-table)', function(obj) {
+                var data = obj.data;
+                if (obj.event === 'edit') {
+                    // 修改角色
+                    $('#user-id').val(data.id);
+                    $('#username').val(data.username);
+                    $('#current-role').val(data.role);
+                    $('#new-role').val(data.role);
+                    form.render('select');
+                    
+                    layer.open({
+                        type: 1,
+                        title: '修改角色',
+                        content: $('#role-form'),
+                        area: ['500px', 'auto'],
+                        success: function(layero, index) {
+                            $('#close-form').click(function() {
+                                layer.close(index);
+                            });
+                        }
+                    });
+                }
+            });
+            
+            // 监听表单提交
+            form.on('submit(save-role)', function(data) {
+                // 这里需要添加保存角色的Ajax请求
+                layer.msg('保存功能待实现');
+                layer.closeAll();
+                return false;
+            });
+        });
+    </script>
+{% endblock %}

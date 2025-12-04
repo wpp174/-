@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}数据要素与舆情分析平台{% endblock %}</title>
+    
+    <!-- 引入layui CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='layui-v2.13.2/layui/css/layui.css') }}">
+    
+    <style>
+        /* 基础样式 */
+        body {
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            margin: 0;
+            padding: 0;
+            font-family: 'Microsoft YaHei', sans-serif;
+            color: #e0e0e0;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* 背景装饰 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(17, 128, 230, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(17, 200, 230, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(17, 128, 230, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        /* 顶部导航栏 */
+        .layui-header {
+            background: rgba(17, 20, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .layui-header .layui-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .layui-logo {
+            color: #ffffff !important;
+            font-size: 20px;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(17, 128, 230, 0.5);
+            line-height: 60px;
+        }
+        
+        .layui-nav {
+            background: transparent;
+        }
+        
+        .layui-nav .layui-nav-item a {
+            color: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+        }
+        
+        .layui-nav .layui-nav-item a:hover {
+            color: #1180e6;
+        }
+        
+        .layui-nav .layui-nav-item .layui-nav-child {
+            background: rgba(17, 20, 42, 0.98);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .layui-nav .layui-nav-item .layui-nav-child a {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .layui-nav .layui-nav-item .layui-nav-child a:hover {
+            background: rgba(17, 128, 230, 0.1);
+            color: #1180e6;
+        }
+        
+        /* 主体内容 */
+        .layui-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* 卡片样式 */
+        .layui-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .layui-card-header {
+            color: #ffffff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px 12px 0 0;
+        }
+        
+        .layui-card-body {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        /* 按钮样式 */
+        .layui-btn {
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            border: none;
+            font-weight: 500;
+        }
+        
+        .layui-btn-normal {
+            background: linear-gradient(135deg, #1180e6 0%, #11c8e6 100%);
+            box-shadow: 0 4px 15px rgba(17, 128, 230, 0.3);
+        }
+        
+        .layui-btn-normal:hover {
+            background: linear-gradient(135deg, #0f74d8 0%, #0fb8d8 100%);
+            box-shadow: 0 6px 20px rgba(17, 128, 230, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .layui-btn-primary {
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .layui-btn-primary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        /* 表格样式 */
+        .layui-table {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .layui-table th {
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.9);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .layui-table td {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .layui-table tr:hover {
+            background: rgba(17, 128, 230, 0.08);
+        }
+        
+        /* 表单样式 */
+        .layui-form-label {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .layui-input,
+        .layui-textarea,
+        .layui-select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+        }
+        
+        .layui-input:focus,
+        .layui-textarea:focus,
+        .layui-select:focus {
+            border-color: #1180e6;
+            box-shadow: 0 0 10px rgba(17, 128, 230, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .layui-input::placeholder,
+        .layui-textarea::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+        
+        /* 底部信息 */
+        .layui-footer {
+            background: rgba(17, 20, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.6);
+            padding: 20px 0;
+            margin-top: 40px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* 弹窗样式 */
+        .layui-layer {
+            background: rgba(17, 20, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+        }
+        
+        .layui-layer-title {
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* 动画效果 */
+        /* 页面元素入场动画 */
+        .animated {
+            animation-duration: 0.6s;
+            animation-fill-mode: both;
+        }
+        
+        .fadeIn {
+            animation-name: fadeIn;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        .fadeInUp {
+            animation-name: fadeInUp;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translate3d(0, 30px, 0);
+            }
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+            }
+        }
+        
+        .fadeInDown {
+            animation-name: fadeInDown;
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translate3d(0, -30px, 0);
+            }
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+            }
+        }
+        
+        /* 导航栏滚动效果 */
+        .layui-header {
+            transition: all 0.3s ease;
+        }
+        
+        .layui-header.scrolled {
+            background: rgba(17, 20, 42, 0.98);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        /* 卡片悬停效果 */
+        .layui-card {
+            transition: all 0.3s ease;
+            transform: translateY(0);
+        }
+        
+        .layui-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+        }
+        
+        /* 按钮动画 */
+        .layui-btn {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .layui-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .layui-btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        /* 平滑滚动 */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* 加载动画 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(17, 128, 230, 0.3);
+            border-radius: 50%;
+            border-top-color: #1180e6;
+            animation: spin 0.8s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 1200px) {
+            .layui-container {
+                padding: 0 20px;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .layui-header {
+                padding: 0 20px;
+            }
+            
+            .layui-logo {
+                font-size: 18px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .layui-header {
+                padding: 0 15px;
+            }
+            
+            .layui-logo {
+                font-size: 16px;
+            }
+            
+            .layui-container {
+                padding: 0 15px;
+            }
+            
+            /* 移动端导航菜单调整 */
+            .layui-nav layui-layout-right {
+                display: block;
+            }
+            
+            /* 移动端按钮样式 */
+            .layui-btn {
+                display: block;
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            /* 超小屏幕优化 */
+            .layui-logo {
+                font-size: 14px;
+            }
+            
+            .layui-container {
+                padding: 0 10px;
+            }
+        }
+    </style>
+    
+    <!-- 自定义CSS -->
+    {% block css %}{% endblock %}
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="layui-header">
+        <div class="layui-container">
+            <h1 class="layui-logo">数据要素与舆情分析平台</h1>
+            <ul class="layui-nav layui-layout-right">
+                <li class="layui-nav-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+                <li class="layui-nav-item"><a href="{{ url_for('main.about') }}">关于</a></li>
+                {% if current_user.is_authenticated %}
+                    <li class="layui-nav-item">
+                        <a href="javascript:;">{{ current_user.username }}</a>
+                        <dl class="layui-nav-child">
+                            {% if current_user.is_admin() %}
+                                <dd><a href="{{ url_for('admin.user_management') }}">用户管理</a></dd>
+                                <dd><a href="{{ url_for('admin.role_management') }}">角色管理</a></dd>
+                                <dd><a href="{{ url_for('admin.system_settings') }}">系统设置</a></dd>
+                                <dd><a href="{{ url_for('main.spider') }}">数据抓取</a></dd>
+                            {% else %}
+                                <dd><a href="{{ url_for('main.dashboard') }}">数据报表</a></dd>
+                                <dd><a href="{{ url_for('main.reports') }}">最新报告</a></dd>
+                                <dd><a href="{{ url_for('main.spider') }}">数据抓取</a></dd>
+                            {% endif %}
+                            <hr style="border-color: rgba(255, 255, 255, 0.1);">
+                            <dd><a href="{{ url_for('auth.logout') }}">退出登录</a></dd>
+                        </dl>
+                    </li>
+                {% else %}
+                    <li class="layui-nav-item"><a href="{{ url_for('auth.login') }}">登录</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+    
+    <!-- 主体内容 -->
+    <div class="layui-container" style="margin-top: 30px; min-height: calc(100vh - 150px);">
+        {% block content %}{% endblock %}
+    </div>
+    
+    <!-- 底部信息 -->
+    <div class="layui-footer">
+        <div class="layui-container">
+            <p style="margin: 0;">© 2024 数据要素与舆情分析平台</p>
+            <p style="margin: 5px 0 0 0; font-size: 12px; color: rgba(255, 255, 255, 0.4);">聚合全网数据，助力企业精准决策</p>
+        </div>
+    </div>
+    
+    <!-- 引入layui JS -->
+    <script src="{{ url_for('static', filename='layui-v2.13.2/layui/layui.js') }}"></script>
+    
+    <!-- 初始化layui -->
+    <script>
+        layui.use(['element', 'layer'], function(){
+            var element = layui.element;
+            var layer = layui.layer;
+        })
+    </script>
+    
+    <!-- 全局动画脚本 -->
+    <script>
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            var header = document.querySelector('.layui-header');
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+        
+        // 元素入场动画
+        document.addEventListener('DOMContentLoaded', function() {
+            var animatedElements = document.querySelectorAll('.animated');
+            
+            // 初始可见元素动画
+            animatedElements.forEach(function(element, index) {
+                // 为不同元素设置不同的动画延迟
+                element.style.animationDelay = (index * 0.1) + 's';
+            });
+            
+            // 滚动触发动画
+            var observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            var observer = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('fadeInUp');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+            
+            // 观察所有带animated类的元素
+            animatedElements.forEach(function(element) {
+                observer.observe(element);
+            });
+        });
+        
+        // 页面加载完成后的效果
+        window.addEventListener('load', function() {
+            // 添加页面加载完成的类
+            document.body.classList.add('loaded');
+        });
+    </script>
+    
+    <!-- 自定义JS -->
+    {% block js %}{% endblock %}
+</body>
+</html>
